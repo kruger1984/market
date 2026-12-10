@@ -12,11 +12,11 @@ import {
 } from '@/components/ui/table';
 
 import { destroy } from '@/routes/client/carts';
-import { CartWithProductAndTotal } from '@/types/cart';
+import { CartWithProduct } from '@/types/cart';
 import { show } from '@/routes/client/products'
 
 const props = defineProps<{
-    carts: CartWithProductAndTotal[];
+    carts: CartWithProduct[];
 }>();
 
 const handleDelete = (id: number) => {
@@ -39,6 +39,7 @@ const handleDelete = (id: number) => {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead>Image</TableHead>
                         <TableHead>Title</TableHead>
                         <TableHead>Qty</TableHead>
                         <TableHead>Total</TableHead>
@@ -48,6 +49,14 @@ const handleDelete = (id: number) => {
                 <TableBody>
                     <template v-if="carts.length > 0">
                         <TableRow v-for="cart in carts" :key="cart.id">
+                            <TableCell class="font-medium">
+                                <img
+                                    v-if="cart.product_image_url"
+                                    class="h-10 w-10 rounded object-cover"
+                                    :src="cart.product_image_url"
+                                    :alt="cart.product_title"
+                                />
+                            </TableCell>
                             <TableCell class="font-medium">
                                 <Link :href="show(cart.product_id)" class="hover:underline">{{ cart.product_title }}</Link>
                             </TableCell>
