@@ -46,7 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(Product::class, 'product_user_cards')->wherePivotNull('order_id');
+        return $this->belongsToMany(Product::class, 'carts')->wherePivotNull('order_id');
     }
 
     /**
