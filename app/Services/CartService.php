@@ -23,6 +23,6 @@ class CartService
     {
         $cart->update($data);
 
-        return $cart->fresh();
+        return $cart;
     }
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import axios from 'axios';
 import { ShoppingCart } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,13 +13,6 @@ import {
 import type { Product, ProductShow } from '@/types/product';
 import type { Cart } from '@/types/cart';
 import { store, update } from '@/routes/client/carts';
-
-interface CartMutationResponse {
-    id: number;
-    product_id: number;
-    qty: number;
-    carts_total_sum: number;
-}
 
 type CartProduct = Pick<Product, 'id' | 'qty'> & {
     cart?: Cart | null;
@@ -69,6 +61,7 @@ function updateCart(): void {
         update(cartId),
         { qty: quantity.value },
         {
+            only: ['auth', 'flash'],
             preserveScroll: true,
             onStart: () => (isSubmitting.value = true),
             onFinish: () => (isSubmitting.value = false),

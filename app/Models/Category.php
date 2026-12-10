@@ -41,7 +41,8 @@ class Category extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id', 'id')
-            ->without('parent');
+            ->without('parent')
+            ->chaperone('parent');
     }
 
     /**

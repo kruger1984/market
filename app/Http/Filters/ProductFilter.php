@@ -26,14 +26,14 @@ class ProductFilter extends AbstractFilter
     protected function integer(Builder $builder, array $value): void
     {
         if (isset($value['from'])) {
-            $builder->whereHas('paramProducts', function ($q) use ($value) {
+            $builder->whereHas('paramProducts', function ($q) use ($value): void {
                 foreach ($value['from'] as $key => $v) {
                     $q->where('param_id', $key)->whereRaw('CAST(value as INT) >= ?', $v);
                 }
             });
         }
         if (isset($value['to'])) {
-            $builder->whereHas('paramProducts', function ($q) use ($value) {
+            $builder->whereHas('paramProducts', function ($q) use ($value): void {
                 foreach ($value['to'] as $key => $v) {
                     $q->where('param_id', $key)->whereRaw('CAST(value as INT) <= ?', $v);
                 }
@@ -48,7 +48,7 @@ class ProductFilter extends AbstractFilter
     protected function select(Builder $builder, array $value): void
     {
         foreach ($value as $key => $v) {
-            $builder->whereHas('paramProducts', function ($q) use ($key, $v) {
+            $builder->whereHas('paramProducts', function ($q) use ($key, $v): void {
                 $q->where('param_id', $key)->where('value', $v);
             });
         }
@@ -61,7 +61,7 @@ class ProductFilter extends AbstractFilter
     protected function checkbox(Builder $builder, array $value): void
     {
         foreach ($value as $key => $v) {
-            $builder->whereHas('paramProducts', function ($q) use ($key, $v) {
+            $builder->whereHas('paramProducts', function ($q) use ($key, $v): void {
                 $q->where('param_id', $key)->whereIn('value', $v);
             });
         }

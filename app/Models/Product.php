@@ -8,6 +8,7 @@ use App\Models\Traits\HasFilter;
 use App\Observers\ProductObserver;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -88,23 +89,11 @@ class Product extends Model
     }
 
     /**
-     * @param  Builder<Product>  $builder
-     * @param  Collection<int, Category>  $categoryChildren
-     * @return Builder<Product>
-     */
-    public function scopeByCategories(Builder $builder, Collection $categoryChildren): Builder
-    {
-        return $builder->whereIn('category_id', $categoryChildren->pluck('id'))
-            ->whereNotNull('parent_id')
-            ->with(['images', 'params', 'children']);
-    }
-
-    /**
      * @return \Illuminate\Database\Eloquent\Collection<int, Product>
      */
     public function getGroupProductsAttribute(): Collection
     {
-        return $this->productGroup->products()->whereNot('parent_id', $this->parent_id)->distinct('parent_id')->get();
+        return $this->productGroup->products()->whereNot('parent_id', $this->parent_id)->withResourceRelations()->distinct('parent_id')->get();
     }
 
     public function getHasChildrenAttribute(): bool
@@ -141,5 +130,28 @@ class Product extends Model
                 'values' => $param->pluck('pivot.value')->toArray(),
             ];
         })->values()->toArray();
+    }
+
+    /**
+     * @param  Builder<Product>  $builder
+     * @return Builder<Product>
+     */
+    #[Scope]
+    protected function withResourceRelations(Builder $builder): Builder
+    {
+        return $builder->with(['cart', 'category', 'productGroup', 'images', 'params'])
+            ->withCount('children');
+    }
+
+    /**
+     * @param  Builder<Product>  $builder
+     * @param  Collection<int, Category>  $categoryChildren
+     * @return Builder<Product>
+     */
+    #[Scope]
+    protected function byCategories(Builder $builder, Collection $categoryChildren): Builder
+    {
+        return $builder->whereIn('category_id', $categoryChildren->pluck('id'))
+            ->whereNotNull('parent_id');
     }
 }

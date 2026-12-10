@@ -17,19 +17,19 @@ class ProductController extends Controller
 {
     public function index(): Response
     {
-        $products = ProductResource::collection(Product::whereNull('parent_id')->get())->resolve();
+        $products = ProductResource::collection(Product::whereNull('parent_id')->withResourceRelations()->get())->resolve();
 
         return inertia('client/product/Index', compact('products'));
     }
 
     public function show(Product $product): Response
     {
-        $breadcrumbs = CategoryService::getCategoryParents($product->category);
-        $breadcrumbs = CategoryWithUrlResource::collection($breadcrumbs->push($product->category))->resolve();
-
-        $paramProducts = ParamProductService::getGroupedByParamArray($product);
-        $product = ProductWithGroupedParamResource::make($product)->resolve();
-
-        return inertia('client/product/Show', compact('product', 'breadcrumbs', 'paramProducts'));
+        return inertia('client/product/Show', [
+            'product' => fn (): array => ProductWithGroupedParamResource::make($product)->resolve(),
+            'breadcrumbs' => fn (): array => CategoryWithUrlResource::collection(
+                CategoryService::getCategoryParents($product->category)->push($product->category)
+            )->resolve(),
+            'paramProducts' => fn (): array => ParamProductService::getGroupedByParamArray($product),
+        ]);
     }
 }

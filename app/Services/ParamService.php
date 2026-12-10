@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Param;
+use App\Models\ParamProduct;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class ParamService
@@ -34,17 +36,17 @@ class ParamService
      */
     public static function indexByCategories(Collection $categoryChildren): Collection
     {
-        $arr = [];
-        foreach ($categoryChildren->pluck('paramProducts') as $paramProducts) {
-            $arr = array_merge($arr, $paramProducts->toArray());
-        }
-        $arr = collect($arr);
+        $valuesByParam = ParamProduct::query()
+            ->whereHas('product', fn (Builder $query) => $query
+                ->whereIn('category_id', $categoryChildren->pluck('id'))
+                ->whereNotNull('parent_id'))
+            ->get(['param_id', 'value'])
+            ->groupBy('param_id');
 
-        $params = Param::whereIn('id', $arr->pluck('param_id')->unique())->get();
-        $arr = $arr->groupBy('param_id');
+        $params = Param::whereIn('id', $valuesByParam->keys())->get();
 
         foreach ($params as $param) {
-            $param->param_values = $arr[$param->id]->unique('value')->sortBy('value')->pluck('value')->toArray();
+            $param->param_values = $valuesByParam[$param->id]->unique('value')->sortBy('value')->pluck('value')->toArray();
         }
 
         return $params;

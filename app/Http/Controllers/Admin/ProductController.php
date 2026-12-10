@@ -28,7 +28,7 @@ class ProductController extends Controller
      */
     public function index(): Response
     {
-        $products = Product::whereNull('parent_id')->withCount('children')->orderBy('id')->get();
+        $products = Product::whereNull('parent_id')->withResourceRelations()->orderBy('id')->get();
         $products = ProductResource::collection($products)->resolve();
 
         return inertia('admin/product/Index', compact('products'));
@@ -39,7 +39,7 @@ class ProductController extends Controller
      */
     public function indexChildren(Product $product): JsonResponse
     {
-        $children = $product->children;
+        $children = $product->children()->withResourceRelations()->get();
 
         return response()->json(
             ProductResource::collection($children)->resolve()

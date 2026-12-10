@@ -17,7 +17,7 @@ class CartController extends Controller
 {
     public function index(): Response
     {
-        $carts = CartWithProductResource::collection(auth()->user()->carts)->resolve();
+        $carts = CartWithProductResource::collection(auth()->user()->carts->loadMissing('product.images'))->resolve();
 
         return inertia('client/cart/Index', compact('carts'));
     }
@@ -33,7 +33,7 @@ class CartController extends Controller
     {
         CartService::update($cart, $request->validated());
 
-        return back();
+        return back()->with('success', 'Cart successfully updated');
     }
 
     public function destroy(Cart $cart): RedirectResponse
