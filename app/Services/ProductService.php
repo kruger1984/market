@@ -74,7 +74,7 @@ class ProductService
      */
     public static function indexByCategories(Collection $categoryChildren, array $data): Collection
     {
-        $products = Product::byCategories($categoryChildren)->filter($data);
+        $products = Product::byCategories($categoryChildren)->withResourceRelations()->filter($data);
 
         return $products->distinct('parent_id')->get();
     }

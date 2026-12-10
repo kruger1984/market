@@ -17,7 +17,7 @@ class ProductController extends Controller
 {
     public function index(): Response
     {
-        $products = ProductResource::collection(Product::whereNull('parent_id')->get())->resolve();
+        $products = ProductResource::collection(Product::whereNull('parent_id')->withResourceRelations()->get())->resolve();
 
         return inertia('client/product/Index', compact('products'));
     }

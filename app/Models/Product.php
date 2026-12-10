@@ -27,6 +27,16 @@ class Product extends Model
     use HasFilter;
 
     /**
+     * @param  Builder<Product>  $builder
+     * @return Builder<Product>
+     */
+    public function scopeWithResourceRelations(Builder $builder): Builder
+    {
+        return $builder->with(['cart', 'category', 'productGroup', 'images', 'params'])
+            ->withCount('children');
+    }
+
+    /**
      * @return HasMany<Image, $this>
      */
     public function images(): HasMany
@@ -95,8 +105,7 @@ class Product extends Model
     public function scopeByCategories(Builder $builder, Collection $categoryChildren): Builder
     {
         return $builder->whereIn('category_id', $categoryChildren->pluck('id'))
-            ->whereNotNull('parent_id')
-            ->with(['images', 'params', 'children']);
+            ->whereNotNull('parent_id');
     }
 
     /**
@@ -104,7 +113,7 @@ class Product extends Model
      */
     public function getGroupProductsAttribute(): Collection
     {
-        return $this->productGroup->products()->whereNot('parent_id', $this->parent_id)->distinct('parent_id')->get();
+        return $this->productGroup->products()->whereNot('parent_id', $this->parent_id)->withResourceRelations()->distinct('parent_id')->get();
     }
 
     public function getHasChildrenAttribute(): bool

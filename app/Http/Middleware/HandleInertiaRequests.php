@@ -42,7 +42,9 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user() ? UserResource::make($request->user())->resolve() : null,
+                'user' => fn () => $request->user()
+                    ? UserResource::make($request->user()->loadMissing('carts.product'))->resolve()
+                    : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
