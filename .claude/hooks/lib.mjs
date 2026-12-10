@@ -1,9 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 
-export const projectDir = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+export const projectDir = resolve(
+    process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
+);
 
 export async function readInput() {
     let raw = '';
@@ -19,7 +27,9 @@ export async function readInput() {
 }
 
 export function toRelative(filePath) {
-    return relative(projectDir, resolve(projectDir, filePath)).split(sep).join('/');
+    return relative(projectDir, resolve(projectDir, filePath))
+        .split(sep)
+        .join('/');
 }
 
 export function has(path) {
@@ -32,7 +42,9 @@ export function packageJson() {
     }
 
     try {
-        return JSON.parse(readFileSync(join(projectDir, 'package.json'), 'utf8'));
+        return JSON.parse(
+            readFileSync(join(projectDir, 'package.json'), 'utf8'),
+        );
     } catch {
         return {};
     }
@@ -53,13 +65,16 @@ export function phpBin(name) {
 }
 
 export function run(command, args = []) {
-    const result = spawnSync([command, ...args.map((arg) => `"${arg}"`)].join(' '), {
-        cwd: projectDir,
-        shell: true,
-        encoding: 'utf8',
-        env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
-        maxBuffer: 32 * 1024 * 1024,
-    });
+    const result = spawnSync(
+        [command, ...args.map((arg) => `"${arg}"`)].join(' '),
+        {
+            cwd: projectDir,
+            shell: true,
+            encoding: 'utf8',
+            env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
+            maxBuffer: 32 * 1024 * 1024,
+        },
+    );
 
     return {
         ok: result.status === 0,
@@ -71,12 +86,19 @@ function statePath(sessionId) {
     const dir = join(tmpdir(), 'claude-hooks');
     mkdirSync(dir, { recursive: true });
 
-    return join(dir, `${String(sessionId ?? 'default').replace(/[^\w-]/g, '')}.json`);
+    return join(
+        dir,
+        `${String(sessionId ?? 'default').replace(/[^\w-]/g, '')}.json`,
+    );
 }
 
 export function loadState(sessionId) {
     try {
-        return { files: [], attempts: 0, ...JSON.parse(readFileSync(statePath(sessionId), 'utf8')) };
+        return {
+            files: [],
+            attempts: 0,
+            ...JSON.parse(readFileSync(statePath(sessionId), 'utf8')),
+        };
     } catch {
         return { files: [], attempts: 0 };
     }
@@ -90,11 +112,23 @@ export function clearState(sessionId) {
     rmSync(statePath(sessionId), { force: true });
 }
 
-export const IGNORED_PREFIXES = ['vendor/', 'node_modules/', 'public/', 'storage/', 'bootstrap/cache/', '.git/'];
+export const IGNORED_PREFIXES = [
+    'vendor/',
+    'node_modules/',
+    'public/',
+    'storage/',
+    'bootstrap/cache/',
+    '.git/',
+];
 
 export function isIgnored(file) {
-    return file.startsWith('..') || IGNORED_PREFIXES.some((prefix) => file.startsWith(prefix));
+    return (
+        file.startsWith('..') ||
+        IGNORED_PREFIXES.some((prefix) => file.startsWith(prefix))
+    );
 }
 
-export const isPhp = (file) => file.endsWith('.php') && !file.endsWith('.blade.php');
-export const isFrontend = (file) => /\.(vue|ts|tsx|js|jsx|mjs|cjs|css)$/.test(file);
+export const isPhp = (file) =>
+    file.endsWith('.php') && !file.endsWith('.blade.php');
+export const isFrontend = (file) =>
+    /\.(vue|ts|tsx|js|jsx|mjs|cjs|css)$/.test(file);

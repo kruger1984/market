@@ -61,6 +61,7 @@ function updateCart(): void {
         update(cartId),
         { qty: quantity.value },
         {
+            only: ['auth', 'flash'],
             preserveScroll: true,
             onStart: () => (isSubmitting.value = true),
             onFinish: () => (isSubmitting.value = false),

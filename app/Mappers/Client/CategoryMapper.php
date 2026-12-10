@@ -29,7 +29,7 @@ class CategoryMapper
             'breadcrumbs' => CategoryResource::collection(
                 CategoryService::getCategoryParents($category)->push($category)
             )->resolve(),
-            'categoryChildren' => CategoryResource::collection($category->children->load('parent'))->resolve(),
+            'categoryChildren' => CategoryResource::collection($category->children)->resolve(),
             'category' => CategoryResource::make($category)->resolve(),
         ];
     }

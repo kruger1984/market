@@ -23,7 +23,9 @@ class CategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'category' => $this->parent ? self::make($this->whenLoaded('parent'))->resolve() : null,
+            'category' => $this->relationLoaded('parent') && $this->parent
+                ? self::make($this->parent)->resolve()
+                : null,
         ];
     }
 }

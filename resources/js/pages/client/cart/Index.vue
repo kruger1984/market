@@ -13,7 +13,7 @@ import {
 
 import { destroy } from '@/routes/client/carts';
 import { CartWithProduct } from '@/types/cart';
-import { show } from '@/routes/client/products'
+import { show } from '@/routes/client/products';
 
 const props = defineProps<{
     carts: CartWithProduct[];
@@ -58,7 +58,11 @@ const handleDelete = (id: number) => {
                                 />
                             </TableCell>
                             <TableCell class="font-medium">
-                                <Link :href="show(cart.product_id)" class="hover:underline">{{ cart.product_title }}</Link>
+                                <Link
+                                    :href="show(cart.product_id)"
+                                    class="hover:underline"
+                                    >{{ cart.product_title }}</Link
+                                >
                             </TableCell>
                             <TableCell class="font-medium">
                                 {{ cart.qty }}
